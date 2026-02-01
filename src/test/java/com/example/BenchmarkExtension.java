@@ -18,7 +18,18 @@ public class BenchmarkExtension implements InvocationInterceptor {
             return;
         }
 
-        BenchmarkResult<Void> r = Benchmark.measure("test:" + m.getName(), (Callable<Void>) () -> { invocation.proceed(); return null; });
+        BenchmarkResult<Void> r = Benchmark.measure("test:" + m.getName(), new java.util.concurrent.Callable<Void>() {
+            @Override
+            public Void call() throws Exception {
+                try {
+                    invocation.proceed();
+                    return null;
+                } catch (Throwable t) {
+                    if (t instanceof Exception) throw (Exception) t;
+                    throw new RuntimeException(t);
+                }
+            }
+        });
         System.out.print(r);
     }
 }

@@ -12,7 +12,17 @@ public class ProfilingAspect {
     public Object aroundProfiled(ProceedingJoinPoint pjp) throws Throwable {
         MethodSignature sig = (MethodSignature) pjp.getSignature();
         String name = sig.getDeclaringType().getSimpleName() + "." + sig.getName();
-        BenchmarkResult<Object> r = Benchmark.measure(name, () -> pjp.proceed());
+        BenchmarkResult<Object> r = Benchmark.measure(name, new java.util.concurrent.Callable<Object>() {
+            @Override
+            public Object call() throws Exception {
+                try {
+                    return pjp.proceed();
+                } catch (Throwable t) {
+                    if (t instanceof Exception) throw (Exception) t;
+                    throw new RuntimeException(t);
+                }
+            }
+        });
         System.out.print(r);
         return r.result;
     }
