@@ -66,3 +66,64 @@ tasks.test {
         }
     }
 }
+
+// Aggregates JSONL benchmark results into a simple HTML report
+task aggregateBenchmarks {
+    description = 'Aggregates build/benchmarks/results.jsonl into HTML report'
+    group = 'Reporting'
+
+    doLast {
+        def input = file("${buildDir}/benchmarks/results.jsonl")
+        def outDir = file("${buildDir}/reports/benchmarks")
+        outDir.mkdirs()
+        def outFile = new File(outDir, 'index.html')
+
+        if (!input.exists()) {
+            println "No benchmark results found at ${input.absolutePath}"
+            outFile.text = "<html><body><h1>No benchmark results found</h1></body></html>"
+            return
+        }
+
+        def slurper = new groovy.json.JsonSlurper()
+        def rows = []
+        input.eachLine { line ->
+            if (line?.trim()) {
+                try {
+                    rows << slurper.parseText(line)
+                } catch (Exception e) {
+                    println "Skipping invalid JSON line: ${e.message}"
+                }
+            }
+        }
+
+        def html = new StringBuilder()
+        html << "<!doctype html><html><head><meta charset='utf-8'><title>Benchmark Results</title>"
+        html << "<style>body{font-family:Arial,Helvetica,sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px}th{background:#f4f4f4}</style>"
+        html << "</head><body><h1>Benchmark Results</h1><table><thead><tr><th>Name</th><th>Timestamp</th><th>Duration (ms)</th><th>Memory Δ (KB)</th></tr></thead><tbody>"
+
+        rows.each { r ->
+            def name = r.name ?: r.method ?: ''
+            def ts = r.timestamp ?: ''
+            def durationMs = ''
+            if (r.durationNs != null) {
+                durationMs = (r.durationNs as long) / 1_000_000
+            } else if (r.durationMs != null) {
+                durationMs = r.durationMs
+            }
+            def memDelta = ''
+            if (r.memoryBefore != null && r.memoryAfter != null) {
+                memDelta = ( (r.memoryAfter as long) - (r.memoryBefore as long) ) / 1024
+            }
+            html << "<tr><td>${name}</td><td>${ts}</td><td>${durationMs}</td><td>${memDelta}</td></tr>"
+        }
+
+        html << "</tbody></table></body></html>"
+        outFile.text = html.toString()
+        println "Wrote benchmark report to: ${outFile.absolutePath}"
+    }
+}
+
+// Optionally run aggregation after tests
+tasks.check {
+    dependsOn aggregateBenchmarks
+}
