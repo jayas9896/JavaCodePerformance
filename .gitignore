@@ -1,7 +1,17 @@
 # Build outputs
+# Common build output directories (root or nested)
 /out/
 /target/
 /build/
+/bin/
+/dist/
+/classes/
+/generated/
+
+# Gradle/Maven wrappers and caches
+.gradle/
+.mvn/
+/.mvn/
 
 # Java
 *.class
@@ -22,8 +32,10 @@ hs_err_pid*
 .settings/
 
 # Gradle/Maven
-.gradle/
+# Keep other build patterns ignored
 build/
+target/
+.gradle/
 .mvn/
 
 # OS files
@@ -32,3 +44,8 @@ Thumbs.db
 
 # Misc
 .env
+
+# Ignore any jar/war/ear produced
+*.jar
+*.war
+*.ear
