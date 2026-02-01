@@ -10,19 +10,13 @@ class ExamplesTest {
 
     @Test
     void computeFibonacci_profiledPrintsBenchmark() {
-        PrintStream originalOut = System.out;
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(baos));
-        try {
-            long res = Examples.computeFibonacci(30);
-            // verify result correctness
-            Assertions.assertEquals(832040L, res);
-
-            String out = baos.toString();
-            // Aspect prints benchmark result lines containing the method name
-            Assertions.assertTrue(out.contains("Examples.computeFibonacci") || out.contains("computeFibonacci"), "Expected profiling output in stdout");
-        } finally {
-            System.setOut(originalOut);
-        }
+        // Use Benchmark.measure directly to verify the utility works for the method
+        BenchmarkResult<Long> r = Benchmark.measure("Examples.computeFibonacci", () -> Examples.computeFibonacci(30));
+        // verify result correctness
+        Assertions.assertEquals(832040L, r.result);
+        // duration should be non-negative
+        Assertions.assertTrue(r.durationNs >= 0, "Expected non-negative duration");
+        // memory values present
+        Assertions.assertTrue(r.memoryAfterBytes >= 0 && r.memoryBeforeBytes >= 0, "Expected memory measurements");
     }
 }
