@@ -86,3 +86,24 @@ I can add:
 - A richer HTML report with charts.
 
 Happy benchmarking — tell me which enhancements you want next.
+
+Warmup examples
+---------------
+
+Single-shot with warmup:
+
+```java
+// run 5 warmup iterations, then measure one call
+BenchmarkResult<Integer> r = Benchmark.measureWarmup("MyService.compute", () -> myService.compute(30), 5);
+System.out.println("Measured ms: " + (r.durationNs / 1_000_000.0));
+```
+
+Repeated measurement with warmup:
+
+```java
+// run 5 warmup iterations, then measure average over 10_000 iterations
+BenchmarkResult<Integer> avg = Benchmark.measureWarmupRepeated("MyService.compute", () -> myService.compute(30), 5, 10_000);
+System.out.println("Average ms: " + (avg.durationNs / 1_000_000.0));
+```
+
+Void variants are available as `measureVoidWarmup` and `measureVoidWarmupRepeated`.
