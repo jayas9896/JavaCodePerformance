@@ -85,4 +85,49 @@ public final class Benchmark {
             return null;
         }, iterations);
     }
+
+    /**
+     * Runs the given callable for `warmupIterations` without measuring, then runs a single measured call.
+     * Use when you want to give the JVM a chance to JIT-compile before measuring.
+     */
+    public static <T> BenchmarkResult<T> measureWarmup(String name, Callable<T> callable, int warmupIterations) {
+        if (warmupIterations < 0) throw new IllegalArgumentException("warmupIterations must be >= 0");
+        for (int i = 0; i < warmupIterations; i++) {
+            try {
+                callable.call();
+            } catch (Exception ignored) {
+            }
+        }
+        return measure(name, callable);
+    }
+
+    public static BenchmarkResult<Void> measureVoidWarmup(String name, Runnable runnable, int warmupIterations) {
+        return measureWarmup(name, () -> {
+            runnable.run();
+            return null;
+        }, warmupIterations);
+    }
+
+    /**
+     * Runs the given callable for `warmupIterations` without measuring, then runs `iterations` measured
+     * invocations and returns the average per-iteration duration.
+     */
+    public static <T> BenchmarkResult<T> measureWarmupRepeated(String name, Callable<T> callable, int warmupIterations, int iterations) {
+        if (warmupIterations < 0) throw new IllegalArgumentException("warmupIterations must be >= 0");
+        if (iterations <= 0) throw new IllegalArgumentException("iterations must be > 0");
+        for (int i = 0; i < warmupIterations; i++) {
+            try {
+                callable.call();
+            } catch (Exception ignored) {
+            }
+        }
+        return measureRepeated(name, callable, iterations);
+    }
+
+    public static BenchmarkResult<Void> measureVoidWarmupRepeated(String name, Runnable runnable, int warmupIterations, int iterations) {
+        return measureWarmupRepeated(name, () -> {
+            runnable.run();
+            return null;
+        }, warmupIterations, iterations);
+    }
 }
