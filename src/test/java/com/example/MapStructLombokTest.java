@@ -2,6 +2,9 @@ package com.example;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import com.example.model.UserEntity;
+import com.example.model.UserDto;
+import com.example.mapper.UserMapper;
 
 class MapStructLombokTest {
 
