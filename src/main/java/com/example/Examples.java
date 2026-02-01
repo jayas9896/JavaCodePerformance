@@ -1,0 +1,27 @@
+package com.example;
+
+import java.util.Arrays;
+import java.util.Random;
+
+public final class Examples {
+    private Examples() {}
+
+    // Random CPU work: sum of random ints
+    public static long sumRandomInts(int n) {
+        Random r = new Random(123);
+        long sum = 0L;
+        for (int i = 0; i < n; i++) {
+            sum += r.nextInt();
+        }
+        return sum;
+    }
+
+    // Allocate and sort an array of n ints
+    public static int[] sortRandom(int n) {
+        Random r = new Random(456);
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = r.nextInt();
+        Arrays.sort(a);
+        return a;
+    }
+}
