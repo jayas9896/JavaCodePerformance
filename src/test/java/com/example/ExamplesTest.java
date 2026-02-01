@@ -2,9 +2,9 @@ package com.example;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
+import com.example.bench.Benchmark;
+import com.example.bench.BenchmarkResult;
+import com.example.bench.Examples;
 
 class ExamplesTest {
 

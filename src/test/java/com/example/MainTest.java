@@ -3,6 +3,7 @@ package com.example;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import com.example.profiling.Profiled;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;

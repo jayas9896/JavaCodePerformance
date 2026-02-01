@@ -3,6 +3,9 @@ package com.example;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.InvocationInterceptor;
 import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
+import com.example.profiling.Profiled;
+import com.example.bench.Benchmark;
+import com.example.bench.BenchmarkResult;
 
 import java.lang.reflect.Method;
 import java.util.concurrent.Callable;
