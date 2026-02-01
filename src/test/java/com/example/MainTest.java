@@ -1,0 +1,24 @@
+package com.example;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
+class MainTest {
+
+    @Test
+    void mainPrintsHello() {
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(baos));
+        try {
+            Main.main(new String[]{});
+            String out = baos.toString();
+            Assertions.assertTrue(out.contains("Hello Java 21!"), "Expected greeting in output");
+        } finally {
+            System.setOut(originalOut);
+        }
+    }
+}
