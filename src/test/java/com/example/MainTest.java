@@ -2,13 +2,16 @@ package com.example;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
+@ExtendWith(com.example.BenchmarkExtension.class)
 class MainTest {
 
     @Test
+    @Profiled
     void mainPrintsHello() {
         PrintStream originalOut = System.out;
         ByteArrayOutputStream baos = new ByteArrayOutputStream();

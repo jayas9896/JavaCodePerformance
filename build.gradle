@@ -24,8 +24,25 @@ dependencies {
     // Ensure the JUnit Platform runtime artifacts are available on the test runtime
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-engine:1.10.0'
+    // AspectJ for instrumentation/aspects
+    implementation 'org.aspectj:aspectjrt:1.9.19'
+}
+
+configurations {
+    aspectj
+}
+
+dependencies {
+    aspectj 'org.aspectj:aspectjweaver:1.9.19'
 }
 
 tasks.test {
     useJUnitPlatform()
+    // Add AspectJ weaver agent for load-time weaving during tests
+    doFirst {
+        def weaver = configurations.aspectj.resolve().find { it.name.contains('aspectjweaver') }
+        if (weaver != null) {
+            jvmArgs += "-javaagent:${weaver.absolutePath}"
+        }
+    }
 }
