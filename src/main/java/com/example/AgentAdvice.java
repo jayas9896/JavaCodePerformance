@@ -7,15 +7,15 @@ import java.time.Instant;
 public class AgentAdvice {
 
     @Advice.OnMethodEnter
-    public static Object enter() {
+    public static long[] enter() {
         long start = System.nanoTime();
         long memBefore = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
         return new long[]{start, memBefore};
     }
 
     @Advice.OnMethodExit(onThrowable = Throwable.class)
-    public static void exit(@Advice.Origin String method, @Advice.Enter Object enter, @Advice.Return(readOnly = false, typing = Advice.Typed.class) Object ret) {
-        long[] arr = (long[]) enter;
+    public static void exit(@Advice.Origin String method, @Advice.Enter long[] enter, @Advice.Return Object ret, @Advice.Thrown Throwable thrown) {
+        long[] arr = enter == null ? new long[]{0L,0L} : enter;
         long start = arr[0];
         long memBefore = arr[1];
         long duration = System.nanoTime() - start;
