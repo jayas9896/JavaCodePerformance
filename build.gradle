@@ -26,6 +26,15 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-engine:1.10.0'
     // AspectJ for instrumentation/aspects
     implementation 'org.aspectj:aspectjrt:1.9.19'
+    // Lombok (compile-time only) and MapStruct
+    compileOnly 'org.projectlombok:lombok:1.18.26'
+    annotationProcessor 'org.projectlombok:lombok:1.18.26'
+
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+    // ByteBuddy agent for optional runtime instrumentation
+    implementation 'net.bytebuddy:byte-buddy:1.14.5'
+    implementation 'net.bytebuddy:byte-buddy-agent:1.14.5'
 }
 
 configurations {
@@ -34,6 +43,20 @@ configurations {
 
 dependencies {
     aspectj 'org.aspectj:aspectjweaver:1.9.19'
+}
+
+// Task to build a javaagent jar containing classes and runtime deps
+task agentJar(type: Jar) {
+    archiveBaseName.set("agent")
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    into('lib') {
+        from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    }
+    manifest {
+        attributes 'Premain-Class': 'com.example.Agent'
+        attributes 'Can-Redefine-Classes': 'true'
+    }
 }
 
 tasks.test {

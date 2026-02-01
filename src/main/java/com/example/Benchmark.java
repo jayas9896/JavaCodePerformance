@@ -26,7 +26,12 @@ public final class Benchmark {
         long cpuAfter = cpuSupported ? tmb.getCurrentThreadCpuTime() : -1L;
         long memAfter = rt.totalMemory() - rt.freeMemory();
 
-        return new BenchmarkResult<>(name, result, duration, memBefore, memAfter, cpuBefore, cpuAfter, Instant.now());
+        BenchmarkResult<T> res = new BenchmarkResult<>(name, result, duration, memBefore, memAfter, cpuBefore, cpuAfter, Instant.now());
+        // automatic logging
+        try {
+            BenchmarkLogger.log(res);
+        } catch (Exception ignored) {}
+        return res;
     }
 
     public static BenchmarkResult<Void> measureVoid(String name, Runnable runnable) {
